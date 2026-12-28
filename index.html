@@ -150,11 +150,6 @@
       font-size: 13px;
     }
 
-    .btn-wa {
-      background: linear-gradient(135deg, #25d366, #128c7e);
-      margin-top: 10px;
-    }
-
     .alert {
       padding: 14px 16px;
       border-radius: 14px;
@@ -390,7 +385,6 @@
       <div class="renew-banner" id="renewBanner">
         <strong id="renewTitle">تنبيه تجديد الاشتراك</strong>
         <div id="renewText" style="font-size:13px;margin-top:4px;"></div>
-        <a id="renewWaBtn" href="#" target="_blank" rel="noopener" class="btn btn-wa">تواصل عبر واتساب للتجديد</a>
       </div>
 
       <div class="card">
@@ -476,7 +470,6 @@
   <script>
     const SUPABASE_URL = 'https://adersxizhlcpupzihlor.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_8G7NbhUx3HJaPSFvcBj5FA_w4pIQBAK';
-    const ADMIN_WHATSAPP = '201142681842';
     const STORAGE_KEY = 'osa_portal_saved_swimmer';
 
     const form = document.getElementById('lookupForm');
@@ -655,16 +648,14 @@
 
       const renewBanner = document.getElementById('renewBanner');
       if (remainingNum !== null && remainingNum <= 2) {
-        const msg = encodeURIComponent(`أهلاً كابتن، أريد تجديد اشتراك السباح: ${swimmerName} (الكود: ${swimmerCode})`);
-        document.getElementById('renewWaBtn').href = `https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`;
         if (remainingNum === 0) {
           renewBanner.classList.add('danger');
-          document.getElementById('renewTitle').textContent = 'انتهى الاشتراك الحالي';
-          document.getElementById('renewText').textContent = 'لا توجد حصص متبقية في الباقة الحالية، يمكنك التواصل لتجديد الاشتراك.';
+          document.getElementById('renewTitle').textContent = 'تنبيه: الاشتراك انتهى';
+          document.getElementById('renewText').textContent = 'تم استهلاك جميع حصص الباقة الحالية، برجاء تجديد الاشتراك.';
         } else {
           renewBanner.classList.remove('danger');
-          document.getElementById('renewTitle').textContent = 'اقترب موعد تجديد الاشتراك';
-          document.getElementById('renewText').textContent = `متبقي ${remainingNum} حصة فقط في الباقة الحالية.`;
+          document.getElementById('renewTitle').textContent = 'تنبيه: فاضل حصتين أو أقل والاشتراك يخلص';
+          document.getElementById('renewText').textContent = `متبقي ${remainingNum} ${remainingNum === 1 ? 'حصة واحدة' : 'حصتين'} فقط في الباقة الحالية.`;
         }
         renewBanner.style.display = 'block';
       } else {
