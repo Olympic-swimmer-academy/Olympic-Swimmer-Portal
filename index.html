@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#071324" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Olympic Swimmer" />
+  <title>بوابة السباح — Olympic Swimmer Academy</title>
+  <link rel="icon" type="image/jpeg" href="./logo.jpg" />
+  <link rel="apple-touch-icon" href="./logo.jpg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #071324;
+      --card: #0e223d;
+      --card-2: #132d50;
+      --text: #f3f7fc;
+      --muted: #9fb4cf;
+      --accent: #00b4d8;
+      --accent-2: #0077b6;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at top, #102a4c 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 14px 42px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 680px; margin: 0 auto; }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 20px 16px;
+      background: linear-gradient(135deg, rgba(0, 180, 216, 0.18), rgba(0, 119, 182, 0.08));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+    }
+
+    .brand-logo {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ffffff;
+      border: 3px solid rgba(103, 232, 249, 0.45);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+      margin: 0 auto 10px;
+      display: block;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(0, 180, 216, 0.18);
+      color: #67e8f9;
+      border: 1px solid rgba(103, 232, 249, 0.35);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 { font-size: 23px; font-weight: 800; margin-bottom: 4px; }
+    .subtitle { color: var(--muted); font-size: 13px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus { border-color: var(--accent); }
+
+    .btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      margin-top: 0;
+      padding: 8px 14px;
+      width: auto;
+      font-size: 13px;
+    }
+
+    .btn-wa {
+      background: linear-gradient(135deg, #25d366, #128c7e);
+      margin-top: 10px;
+    }
+
+    .alert {
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .alert.error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .renew-banner {
+      display: none;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+    }
+
+    .renew-banner.danger {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.15);
+      color: #fecaca;
+    }
+
+    #resultSection { display: none; }
+
+    .swimmer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .swimmer-name { font-size: 20px; font-weight: 800; }
+
+    .code-pill {
+      background: var(--card-2);
+      border: 1px solid rgba(0, 180, 216, 0.35);
+      color: #7dd3fc;
+      padding: 4px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .stats { grid-template-columns: 1fr; }
+    }
+
+    .stat {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .stat-val { font-size: 20px; font-weight: 800; color: #67e8f9; }
+
+    .progress-wrap {
+      margin-bottom: 16px;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .info-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .info-list { grid-template-columns: 1fr; }
+    }
+
+    .info-item {
+      background: rgba(7, 19, 36, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .info-item span { color: var(--muted); font-size: 12px; display: block; }
+
+    .qr-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    #qrcode {
+      background: #fff;
+      padding: 10px;
+      border-radius: 12px;
+      width: 132px;
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .note-box {
+      background: rgba(0, 180, 216, 0.1);
+      border: 1px solid rgba(0, 180, 216, 0.3);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .session-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .session-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .status-tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .present {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .absent {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .muted-note {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      padding: 12px 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="./logo.jpg" alt="Olympic Swimmer Academy" class="brand-logo" />
+      <div class="badge">Olympic Swimmer Academy</div>
+      <h1>بوابة متابعة السباح</h1>
+      <p class="subtitle">بطاقة الحضور الرقمية • الحصص المتبقية • سجل التدريب</p>
+    </div>
+
+    <form class="card" id="lookupForm">
+      <div class="form-grid">
+        <div>
+          <label for="swimmerName">اسم السباح</label>
+          <input type="text" id="swimmerName" placeholder="مثال: حسام حسن" required />
+        </div>
+        <div>
+          <label for="swimmerCode">كود السباح</label>
+          <input type="text" id="swimmerCode" placeholder="مثال: OSA-1" required />
+        </div>
+      </div>
+      <button type="submit" class="btn" id="submitBtn">عرض بيانات السباح</button>
+    </form>
+
+    <div class="alert error" id="errorBox"></div>
+
+    <section id="resultSection">
+      <div class="renew-banner" id="renewBanner">
+        <strong id="renewTitle">تنبيه تجديد الاشتراك</strong>
+        <div id="renewText" style="font-size:13px;margin-top:4px;"></div>
+        <a id="renewWaBtn" href="#" target="_blank" rel="noopener" class="btn btn-wa">تواصل عبر واتساب للتجديد</a>
+      </div>
+
+      <div class="card">
+        <div class="swimmer-top">
+          <div>
+            <div class="swimmer-name" id="outName">—</div>
+            <div class="subtitle" id="outPhone">—</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="code-pill" id="outCode">—</div>
+            <button type="button" class="btn btn-ghost" id="switchBtn">تغيير السباح</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label">الحصص المتبقية</div>
+            <div class="stat-val" id="outRemaining">—</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">الحضور المسجل</div>
+            <div class="stat-val" id="outAttendedCount">—</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">المدفوع / الاشتراك</div>
+            <div class="stat-val" id="outPaid">—</div>
+          </div>
+        </div>
+
+        <div class="progress-wrap" id="progressWrap" style="display:none;">
+          <div class="progress-head">
+            <span>تقدم الاشتراك</span>
+            <span id="progressLabel">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="info-list">
+          <div class="info-item">
+            <span>المدرب / الكابتن</span>
+            <strong id="outCoach">—</strong>
+          </div>
+          <div class="info-item">
+            <span>الفرع</span>
+            <strong id="outBranch">—</strong>
+          </div>
+          <div class="info-item">
+            <span>المواعيد / المجموعة</span>
+            <strong id="outSchedule">—</strong>
+          </div>
+          <div class="info-item">
+            <span>رقم الإيصال</span>
+            <strong id="outReceipt">—</strong>
+          </div>
+        </div>
+
+        <div class="note-box" id="coachNoteBox">
+          <strong>ملاحظة الكابتن:</strong>
+          <div id="coachNoteText"></div>
+        </div>
+      </div>
+
+      <div class="card qr-card">
+        <div style="flex:1;min-width:190px;">
+          <h2 style="font-size:17px;margin-bottom:4px;">بطاقة الحضور الرقمية (QR)</h2>
+          <p class="subtitle">اعرض الكود ده للكابتن وقت التمرين لتسجيل حضورك فوراً بدون الحاجة لكارت مطبوع.</p>
+        </div>
+        <div id="qrcode"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>سجل الحصص</span>
+          <span class="subtitle" id="outTotalSessionsNote"></span>
+        </div>
+        <div class="session-list" id="attendanceList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://adersxizhlcpupzihlor.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_8G7NbhUx3HJaPSFvcBj5FA_w4pIQBAK';
+    const ADMIN_WHATSAPP = '201142681842';
+    const STORAGE_KEY = 'osa_portal_saved_swimmer';
+
+    const form = document.getElementById('lookupForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const errorBox = document.getElementById('errorBox');
+    const resultSection = document.getElementById('resultSection');
+    const switchBtn = document.getElementById('switchBtn');
+
+    const ordinalNames = [
+      'الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة',
+      'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة',
+      'الحادية عشرة', 'الثانية عشرة', 'الثالثة عشرة', 'الرابعة عشرة',
+      'الخامسة عشرة', 'السادسة عشرة'
+    ];
+
+    function pickField(obj, keys, fallback = '—') {
+      if (!obj) return fallback;
+      for (const k of keys) {
+        if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {
+          return obj[k];
+        }
+      }
+      return fallback;
+    }
+
+    function toNumberOrNull(val) {
+      if (val === undefined || val === null || val === '') return null;
+      const n = Number(val);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function formatDateAr(raw) {
+      if (!raw) return '';
+      const d = new Date(raw);
+      if (Number.isNaN(d.getTime())) return String(raw);
+      return d.toLocaleDateString('ar-EG', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+    }
+
+    async function fetchSwimmer(name, code, saveLocal = true) {
+      errorBox.style.display = 'none';
+      errorBox.textContent = '';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'جاري التحميل...';
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_swimmer_portal_data`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`
+          },
+          body: JSON.stringify({ p_code: code, p_name: name })
+        });
+
+        if (!res.ok) {
+          throw new Error('تعذر الاتصال بقاعدة البيانات حالياً.');
+        }
+
+        const data = await res.json();
+        if (!data || !data.swimmer) {
+          throw new Error('لم يتم العثور على سباح مطابق للاسم والكود المدخلين.');
+        }
+
+        if (saveLocal) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ name, code }));
+        }
+
+        renderPortal(data);
+        form.style.display = 'none';
+        resultSection.style.display = 'block';
+      } catch (err) {
+        errorBox.textContent = err.message || 'حدث خطأ غير متوقع.';
+        errorBox.style.display = 'block';
+        form.style.display = 'block';
+        resultSection.style.display = 'none';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'عرض بيانات السباح';
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('swimmerName').value.trim();
+      const code = document.getElementById('swimmerCode').value.trim();
+      if (!name || !code) return;
+      fetchSwimmer(name, code, true);
+    });
+
+    switchBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      resultSection.style.display = 'none';
+      form.style.display = 'block';
+      document.getElementById('swimmerName').value = '';
+      document.getElementById('swimmerCode').value = '';
+    });
+
+    function renderPortal(data) {
+      const s = data.swimmer || {};
+      const att = Array.isArray(data.attendance) ? data.attendance : [];
+      const sched = data.schedule || {};
+
+      const swimmerName = pickField(s, ['name', 'full_name', 'swimmer_name']);
+      const swimmerCode = pickField(s, ['code', 'swimmer_code']);
+
+      document.getElementById('outName').textContent = swimmerName;
+      document.getElementById('outCode').textContent = swimmerCode;
+      document.getElementById('outPhone').textContent = pickField(s, ['phone', 'parent_phone'], 'لا يوجد رقم هاتف مسجل');
+      document.getElementById('outReceipt').textContent = pickField(s, ['receipt_no', 'receipt_number', 'receipt']);
+
+      document.getElementById('outCoach').textContent =
+        data.coach_name || pickField(s, ['coach_name', 'coach', 'captain_name']);
+      document.getElementById('outBranch').textContent =
+        data.branch_name || pickField(s, ['branch_name', 'branch']);
+
+      const schedText =
+        pickField(sched, ['name', 'title', 'days', 'schedule_name'], '') ||
+        pickField(s, ['schedule_name', 'schedule', 'days', 'group_name', 'division'], '—');
+      document.getElementById('outSchedule').textContent = schedText;
+
+      const paidRaw = pickField(s, ['paid_amount', 'amount_paid', 'paid', 'subscription_amount', 'price', 'fee'], null);
+      document.getElementById('outPaid').textContent = paidRaw !== null ? `${paidRaw} ج.م` : '—';
+
+      const coachNote = pickField(s, ['coach_note', 'notes', 'note'], '');
+      const noteBox = document.getElementById('coachNoteBox');
+      if (coachNote) {
+        document.getElementById('coachNoteText').textContent = coachNote;
+        noteBox.style.display = 'block';
+      } else {
+        noteBox.style.display = 'none';
+      }
+
+      const totalSessions = toNumberOrNull(
+        pickField(s, ['sessions_count', 'total_sessions', 'sessions', 'package_sessions'], null)
+      ) ?? toNumberOrNull(
+        pickField(sched, ['sessions_count', 'total_sessions', 'sessions'], null)
+      );
+
+      const directRemaining = toNumberOrNull(
+        pickField(s, ['remaining_sessions', 'sessions_left', 'left_sessions'], null)
+      );
+
+      const attendedRecords = att.filter((row) => {
+        const st = String(row.status || row.attendance_status || 'present').toLowerCase();
+        return !['absent', 'غائب', 'غياب'].includes(st);
+      });
+
+      const attendedCount = attendedRecords.length;
+      document.getElementById('outAttendedCount').textContent = attendedCount;
+
+      let remainingNum = null;
+      if (directRemaining !== null) {
+        remainingNum = Math.max(0, directRemaining);
+      } else if (totalSessions !== null) {
+        remainingNum = Math.max(0, totalSessions - attendedCount);
+      }
+
+      document.getElementById('outRemaining').textContent =
+        remainingNum !== null ? `${remainingNum} حصة` : '—';
+
+      const progressWrap = document.getElementById('progressWrap');
+      if (totalSessions && totalSessions > 0) {
+        const pct = Math.min(100, Math.round((attendedCount / totalSessions) * 100));
+        document.getElementById('progressLabel').textContent = `${attendedCount} من ${totalSessions} (${pct}%)`;
+        document.getElementById('progressFill').style.width = `${pct}%`;
+        progressWrap.style.display = 'block';
+      } else {
+        progressWrap.style.display = 'none';
+      }
+
+      const renewBanner = document.getElementById('renewBanner');
+      if (remainingNum !== null && remainingNum <= 2) {
+        const msg = encodeURIComponent(`أهلاً كابتن، أريد تجديد اشتراك السباح: ${swimmerName} (الكود: ${swimmerCode})`);
+        document.getElementById('renewWaBtn').href = `https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`;
+        if (remainingNum === 0) {
+          renewBanner.classList.add('danger');
+          document.getElementById('renewTitle').textContent = 'انتهى الاشتراك الحالي';
+          document.getElementById('renewText').textContent = 'لا توجد حصص متبقية في الباقة الحالية، يمكنك التواصل لتجديد الاشتراك.';
+        } else {
+          renewBanner.classList.remove('danger');
+          document.getElementById('renewTitle').textContent = 'اقترب موعد تجديد الاشتراك';
+          document.getElementById('renewText').textContent = `متبقي ${remainingNum} حصة فقط في الباقة الحالية.`;
+        }
+        renewBanner.style.display = 'block';
+      } else {
+        renewBanner.style.display = 'none';
+      }
+
+      const qrBox = document.getElementById('qrcode');
+      qrBox.innerHTML = '';
+      if (window.QRCode && swimmerCode && swimmerCode !== '—') {
+        new QRCode(qrBox, {
+          text: String(swimmerCode),
+          width: 112,
+          height: 112,
+          colorDark: '#071324',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+
+      const listEl = document.getElementById('attendanceList');
+      listEl.innerHTML = '';
+
+      const rowsToRender = totalSessions && totalSessions > att.length
+        ? Array.from({ length: totalSessions }, (_, idx) => att[idx] || { _placeholder: true, idx })
+        : att;
+
+      document.getElementById('outTotalSessionsNote').textContent =
+        totalSessions ? `إجمالي الحصص: ${totalSessions}` : `عدد السجلات: ${att.length}`;
+
+      if (!rowsToRender.length) {
+        listEl.innerHTML = '<div class="muted-note">لا توجد حصص مسجلة لهذا السباح حتى الآن.</div>';
+        return;
+      }
+
+      rowsToRender.forEach((row, index) => {
+        const ord = ordinalNames[index] || `رقم ${index + 1}`;
+        const div = document.createElement('div');
+        div.className = 'session-row';
+
+        if (row._placeholder) {
+          div.innerHTML = `
+            <div>
+              <strong>الحصة ${ord}</strong>
+              <div class="subtitle">لم تُسجّل بعد</div>
+            </div>
+            <span class="status-tag" style="background:rgba(148,163,184,0.15);color:#cbd5e1;">قادمة</span>
+          `;
+        } else {
+          const st = String(row.status || row.attendance_status || 'present').toLowerCase();
+          const isAbsent = ['absent', 'غائب', 'غياب'].includes(st);
+          const dateLabel = formatDateAr(row.attendance_date || row.date || row.created_at);
+          div.innerHTML = `
+            <div>
+              <strong>الحصة ${ord}</strong>
+              <div class="subtitle">${dateLabel || 'تاريخ غير محدد'}</div>
+            </div>
+            <span class="status-tag ${isAbsent ? 'absent' : 'present'}">
+              ${isAbsent ? 'لم يحضر' : 'حضر'}
+            </span>
+          `;
+        }
+        listEl.appendChild(div);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && saved.name && saved.code) {
+          document.getElementById('swimmerName').value = saved.name;
+          document.getElementById('swimmerCode').value = saved.code;
+          fetchSwimmer(saved.name, saved.code, false);
+        }
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>

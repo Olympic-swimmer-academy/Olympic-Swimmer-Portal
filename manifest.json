@@ -1,0 +1,26 @@
+{
+  "name": "Olympic Swimmer Academy — بوابة السباح",
+  "short_name": "Olympic Swimmer",
+  "description": "بوابة متابعة السباحين والاشتراكات وسجل الحضور لأكاديمية Olympic Swimmer",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071324",
+  "theme_color": "#071324",
+  "icons": [
+    {
+      "src": "./logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "./logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
