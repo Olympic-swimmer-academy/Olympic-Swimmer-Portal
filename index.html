@@ -354,6 +354,64 @@
       text-align: center;
       padding: 12px 6px;
     }
+    /* ===== تأثيرات مستوحاة من Magic UI ===== */
+
+    /* Meteors: شهب في الهيدر */
+    .header { position: relative; overflow: hidden; }
+    .header > :not(.meteor) { position: relative; z-index: 1; }
+    .meteor {
+      position: absolute; width: 2px; height: 2px; border-radius: 50%;
+      background: #a5f3fc; opacity: 0; pointer-events: none;
+      animation: meteor linear infinite;
+    }
+    .meteor::after {
+      content: ''; position: absolute; top: 0; left: 2px; width: 50px; height: 1px;
+      background: linear-gradient(90deg, #67e8f9, transparent);
+    }
+    @keyframes meteor {
+      0% { transform: rotate(-35deg) translateX(0); opacity: 1; }
+      70% { opacity: 1; }
+      100% { transform: rotate(-35deg) translateX(-320px); opacity: 0; }
+    }
+
+    /* Magic Card: إضاءة بتتحرك مع الماوس أو اللمس */
+    .card {
+      position: relative;
+      background:
+        radial-gradient(260px circle at var(--mx, -400px) var(--my, -400px), rgba(0, 180, 216, 0.16), transparent 70%),
+        var(--card);
+    }
+
+    /* Border Beam: شعاع بيلف حوالين كارت الـ QR */
+    @property --beam { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+    .qr-card::before {
+      content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 2px;
+      background: conic-gradient(from var(--beam), transparent 0 75%, #00b4d8 88%, #10b981 96%, transparent);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      pointer-events: none; animation: beam 5s linear infinite;
+    }
+    @keyframes beam { to { --beam: 360deg; } }
+
+    /* Shimmer Button: لمعة على زرار العرض */
+    #submitBtn { position: relative; overflow: hidden; }
+    #submitBtn::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.4) 50%, transparent 65%);
+      transform: translateX(-100%); animation: shimmer 2.8s ease-in-out infinite;
+    }
+    @keyframes shimmer { 60%, 100% { transform: translateX(100%); } }
+
+    /* Blur Fade: ظهور تدريجي */
+    #lookupForm, #resultSection > *, .session-row { animation: blurFade 0.6s ease backwards; }
+    #resultSection > :nth-child(3) { animation-delay: 0.12s; }
+    #resultSection > :nth-child(4) { animation-delay: 0.24s; }
+    @keyframes blurFade { from { opacity: 0; transform: translateY(12px); filter: blur(6px); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; }
+      .meteor { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -369,11 +427,11 @@
       <div class="form-grid">
         <div>
           <label for="swimmerName">اسم السباح</label>
-          <input type="text" id="swimmerName" placeholder="مثال: حسام حسن" required />
+          <input type="text" id="swimmerName" placeholder="ادخل اسم السباح" required />
         </div>
         <div>
           <label for="swimmerCode">كود السباح</label>
-          <input type="text" id="swimmerCode" placeholder="مثال: OSA-1" required />
+          <input type="text" id="swimmerCode" placeholder="ادخل كود السباح" required />
         </div>
       </div>
       <button type="submit" class="btn" id="submitBtn">عرض بيانات السباح</button>
@@ -546,6 +604,7 @@
         renderPortal(data);
         form.style.display = 'none';
         resultSection.style.display = 'block';
+        ['outRemaining', 'outAttendedCount', 'outPaid'].forEach((id) => tickNumber(document.getElementById(id)));
       } catch (err) {
         errorBox.textContent = err.message || 'حدث خطأ غير متوقع.';
         errorBox.style.display = 'block';
@@ -654,8 +713,8 @@
           document.getElementById('renewText').textContent = 'تم استهلاك جميع حصص الباقة الحالية، برجاء تجديد الاشتراك.';
         } else {
           renewBanner.classList.remove('danger');
-          document.getElementById('renewTitle').textContent = 'تنبيه: فاضل حصتين أو أقل والاشتراك يخلص';
-          document.getElementById('renewText').textContent = `متبقي ${remainingNum} ${remainingNum === 1 ? 'حصة واحدة' : 'حصتين'} فقط في الباقة الحالية.`;
+          document.getElementById('renewTitle').textContent = remainingNum === 1 ? 'تنبيه: فاضل حصة واحدة والاشتراك يخلص' : 'تنبيه: فاضل حصتين والاشتراك يخلص';
+          document.getElementById('renewText').textContent = `متبقي ${remainingNum === 1 ? 'حصة واحدة' : 'حصتين'} فقط في الباقة الحالية.`;
         }
         renewBanner.style.display = 'block';
       } else {
@@ -720,6 +779,54 @@
         listEl.appendChild(div);
       });
     }
+
+    /* ===== Magic UI: السلوك ===== */
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Number Ticker: الأرقام بتعد لحد القيمة
+    function tickNumber(el) {
+      const finalText = el.textContent;
+      const match = finalText.match(/^(\d+)(.*)$/);
+      cancelAnimationFrame(el._raf);
+      if (reduceMotion || !match) return;
+      const target = Number(match[1]);
+      let start = null;
+      const step = (now) => {
+        start ??= now;
+        const p = Math.min(1, (now - start) / 1000);
+        el.textContent = p < 1 ? Math.round(target * (1 - Math.pow(1 - p, 3))) + match[2] : finalText;
+        if (p < 1) el._raf = requestAnimationFrame(step);
+      };
+      el.textContent = '0' + match[2];
+      el._raf = requestAnimationFrame(step);
+    }
+
+    // Meteors
+    const header = document.querySelector('.header');
+    for (let i = 0; i < 12; i++) {
+      const m = document.createElement('span');
+      m.className = 'meteor';
+      m.style.left = `${20 + Math.random() * 100}%`;
+      m.style.top = `${Math.random() * 40 - 10}%`;
+      m.style.animationDelay = `${Math.random() * 5}s`;
+      m.style.animationDuration = `${3 + Math.random() * 4}s`;
+      header.appendChild(m);
+    }
+
+    // Magic Card
+    document.querySelectorAll('.card').forEach((card) => {
+      const move = (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      };
+      card.addEventListener('pointermove', move);
+      card.addEventListener('pointerdown', move);
+      card.addEventListener('pointerleave', () => {
+        card.style.removeProperty('--mx');
+        card.style.removeProperty('--my');
+      });
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
       try {
