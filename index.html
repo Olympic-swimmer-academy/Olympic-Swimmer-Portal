@@ -275,6 +275,12 @@
 
     .info-item span { color: var(--muted); font-size: 12px; display: block; }
 
+    .level-highlight {
+      border-color: rgba(103, 232, 249, 0.45);
+      background: rgba(0, 180, 216, 0.12);
+      color: #a5f3fc;
+    }
+
     .qr-card {
       display: flex;
       align-items: center;
@@ -483,6 +489,10 @@
         </div>
 
         <div class="info-list">
+          <div class="info-item level-highlight">
+            <span>Level</span>
+            <strong id="outLevel">—</strong>
+          </div>
           <div class="info-item">
             <span>المدرب / الكابتن</span>
             <strong id="outCoach">—</strong>
@@ -495,7 +505,7 @@
             <span>المواعيد / المجموعة</span>
             <strong id="outSchedule">—</strong>
           </div>
-          <div class="info-item">
+          <div class="info-item" style="grid-column: 1 / -1;">
             <span>رقم الإيصال</span>
             <strong id="outReceipt">—</strong>
           </div>
@@ -644,6 +654,11 @@
       document.getElementById('outCode').textContent = swimmerCode;
       document.getElementById('outPhone').textContent = pickField(s, ['phone', 'parent_phone'], 'لا يوجد رقم هاتف مسجل');
       document.getElementById('outReceipt').textContent = pickField(s, ['receipt_no', 'receipt_number', 'receipt']);
+
+      const levelVal =
+        pickField(s, ['school_level', 'schoolLevel', 'level'], '') ||
+        pickField(data, ['school_level', 'schoolLevel', 'level'], '—');
+      document.getElementById('outLevel').textContent = levelVal;
 
       document.getElementById('outCoach').textContent =
         data.coach_name || pickField(s, ['coach_name', 'coach', 'captain_name']);
