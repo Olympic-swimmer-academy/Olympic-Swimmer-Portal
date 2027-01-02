@@ -360,9 +360,8 @@
       text-align: center;
       padding: 12px 6px;
     }
-    /* ===== تأثيرات مستوحاة من Magic UI ===== */
 
-    /* Meteors: شهب في الهيدر */
+    /* ===== تأثيرات مستوحاة من Magic UI ===== */
     .header { position: relative; overflow: hidden; }
     .header > :not(.meteor) { position: relative; z-index: 1; }
     .meteor {
@@ -380,7 +379,6 @@
       100% { transform: rotate(-35deg) translateX(-320px); opacity: 0; }
     }
 
-    /* Magic Card: إضاءة بتتحرك مع الماوس أو اللمس */
     .card {
       position: relative;
       background:
@@ -388,7 +386,6 @@
         var(--card);
     }
 
-    /* Border Beam: شعاع بيلف حوالين كارت الـ QR */
     @property --beam { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
     .qr-card::before {
       content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 2px;
@@ -399,7 +396,6 @@
     }
     @keyframes beam { to { --beam: 360deg; } }
 
-    /* Shimmer Button: لمعة على زرار العرض */
     #submitBtn { position: relative; overflow: hidden; }
     #submitBtn::after {
       content: ''; position: absolute; inset: 0;
@@ -408,7 +404,6 @@
     }
     @keyframes shimmer { 60%, 100% { transform: translateX(100%); } }
 
-    /* Blur Fade: ظهور تدريجي */
     #lookupForm, #resultSection > *, .session-row { animation: blurFade 0.6s ease backwards; }
     #resultSection > :nth-child(3) { animation-delay: 0.12s; }
     #resultSection > :nth-child(4) { animation-delay: 0.24s; }
@@ -489,7 +484,11 @@
         </div>
 
         <div class="info-list">
-          <div class="info-item level-highlight">
+          <div class="info-item">
+            <span>القسم</span>
+            <strong id="outCategory">—</strong>
+          </div>
+          <div class="info-item level-highlight" id="levelBox">
             <span>Level</span>
             <strong id="outLevel">—</strong>
           </div>
@@ -505,7 +504,7 @@
             <span>المواعيد / المجموعة</span>
             <strong id="outSchedule">—</strong>
           </div>
-          <div class="info-item" style="grid-column: 1 / -1;">
+          <div class="info-item">
             <span>رقم الإيصال</span>
             <strong id="outReceipt">—</strong>
           </div>
@@ -536,8 +535,11 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://adersxizhlcpupzihlor.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_8G7NbhUx3HJaPSFvcBj5FA_w4pIQBAK';
+    const SUPABASE_CONFIG = {
+      url: 'https://adersxizhlcpupzihlor.supabase.co',
+      anonKey: 'sb_publishable_8G7NbhUx3HJaPSFvcBj5FA_w4pIQBAK'
+    };
+
     const STORAGE_KEY = 'osa_portal_saved_swimmer';
 
     const form = document.getElementById('lookupForm');
@@ -587,15 +589,18 @@
       submitBtn.disabled = true;
       submitBtn.textContent = 'جاري التحميل...';
 
+      const cleanName = String(name || '').trim();
+      const cleanCode = String(code || '').trim().toUpperCase();
+
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_swimmer_portal_data`, {
+        const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/rpc/get_swimmer_portal_data`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'apikey': SUPABASE_KEY,
-            'Authorization': `Bearer ${SUPABASE_KEY}`
+            'apikey': SUPABASE_CONFIG.anonKey,
+            'Authorization': `Bearer ${SUPABASE_CONFIG.anonKey}`
           },
-          body: JSON.stringify({ p_code: code, p_name: name })
+          body: JSON.stringify({ p_code: cleanCode, p_name: cleanName })
         });
 
         if (!res.ok) {
@@ -608,7 +613,7 @@
         }
 
         if (saveLocal) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ name, code }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: cleanName, code: cleanCode }));
         }
 
         renderPortal(data);
@@ -648,30 +653,48 @@
       const sched = data.schedule || {};
 
       const swimmerName = pickField(s, ['name', 'full_name', 'swimmer_name']);
-      const swimmerCode = pickField(s, ['code', 'swimmer_code']);
+      const swimmerCode = String(pickField(s, ['code', 'swimmer_code'])).toUpperCase();
 
       document.getElementById('outName').textContent = swimmerName;
       document.getElementById('outCode').textContent = swimmerCode;
       document.getElementById('outPhone').textContent = pickField(s, ['phone', 'parent_phone'], 'لا يوجد رقم هاتف مسجل');
       document.getElementById('outReceipt').textContent = pickField(s, ['receipt_no', 'receipt_number', 'receipt']);
 
+      const categoryVal = pickField(s, ['category', 'section'], '—');
+      document.getElementById('outCategory').textContent = categoryVal;
+
       const levelVal =
         pickField(s, ['school_level', 'schoolLevel', 'level'], '') ||
-        pickField(data, ['school_level', 'schoolLevel', 'level'], '—');
-      document.getElementById('outLevel').textContent = levelVal;
+        pickField(data, ['school_level', 'schoolLevel', 'level'], '');
+      const levelBox = document.getElementById('levelBox');
+      if (categoryVal === 'المدارس' && levelVal) {
+        document.getElementById('outLevel').textContent = levelVal;
+        levelBox.style.display = 'block';
+      } else if (levelVal) {
+        document.getElementById('outLevel').textContent = levelVal;
+        levelBox.style.display = 'block';
+      } else {
+        document.getElementById('outLevel').textContent = '—';
+        levelBox.style.display = categoryVal === 'المدارس' ? 'block' : 'none';
+      }
 
       document.getElementById('outCoach').textContent =
         data.coach_name || pickField(s, ['coach_name', 'coach', 'captain_name']);
       document.getElementById('outBranch').textContent =
         data.branch_name || pickField(s, ['branch_name', 'branch']);
 
-      const schedText =
-        pickField(sched, ['name', 'title', 'days', 'schedule_name'], '') ||
-        pickField(s, ['schedule_name', 'schedule', 'days', 'group_name', 'division'], '—');
-      document.getElementById('outSchedule').textContent = schedText;
+      const schedName = pickField(sched, ['name', 'title', 'schedule_name'], '');
+      const schedDays = pickField(sched, ['days'], '');
+      const schedTime = pickField(sched, ['time'], '');
+      const combinedSched = schedName
+        ? `${schedName}${(schedDays !== '—' && schedDays) || (schedTime !== '—' && schedTime) ? ` (${[schedDays !== '—' ? schedDays : '', schedTime !== '—' ? schedTime : ''].filter(Boolean).join(' • ')})` : ''}`
+        : pickField(s, ['schedule_name', 'schedule', 'days', 'group_name', 'division'], '—');
+      document.getElementById('outSchedule').textContent = combinedSched;
 
-      const paidRaw = pickField(s, ['paid_amount', 'amount_paid', 'paid', 'subscription_amount', 'price', 'fee'], null);
-      document.getElementById('outPaid').textContent = paidRaw !== null ? `${paidRaw} ج.م` : '—';
+      const paidRaw = toNumberOrNull(
+        pickField(s, ['paid_amount', 'amount_paid', 'paid', 'subscription_amount', 'price', 'fee'], null)
+      );
+      document.getElementById('outPaid').textContent = paidRaw !== null ? `${paidRaw.toLocaleString()} ج.م` : '—';
 
       const coachNote = pickField(s, ['coach_note', 'notes', 'note'], '');
       const noteBox = document.getElementById('coachNoteBox');
@@ -683,7 +706,7 @@
       }
 
       const totalSessions = toNumberOrNull(
-        pickField(s, ['sessions_count', 'total_sessions', 'sessions', 'package_sessions'], null)
+        pickField(s, ['total_sessions', 'sessions_count', 'sessions', 'package_sessions'], null)
       ) ?? toNumberOrNull(
         pickField(sched, ['sessions_count', 'total_sessions', 'sessions'], null)
       );
@@ -692,7 +715,13 @@
         pickField(s, ['remaining_sessions', 'sessions_left', 'left_sessions'], null)
       );
 
-      const attendedRecords = att.filter((row) => {
+      const sortedAtt = [...att].sort((a, b) => {
+        const da = `${a.attendance_date || a.date || ''} ${a.attendance_time || a.time || ''}`;
+        const db = `${b.attendance_date || b.date || ''} ${b.attendance_time || b.time || ''}`;
+        return da.localeCompare(db);
+      });
+
+      const attendedRecords = sortedAtt.filter((row) => {
         const st = String(row.status || row.attendance_status || 'present').toLowerCase();
         return !['absent', 'غائب', 'غياب'].includes(st);
       });
@@ -712,8 +741,9 @@
 
       const progressWrap = document.getElementById('progressWrap');
       if (totalSessions && totalSessions > 0) {
-        const pct = Math.min(100, Math.round((attendedCount / totalSessions) * 100));
-        document.getElementById('progressLabel').textContent = `${attendedCount} من ${totalSessions} (${pct}%)`;
+        const usedSessions = Math.min(totalSessions, Math.max(attendedCount, remainingNum !== null ? totalSessions - remainingNum : attendedCount));
+        const pct = Math.min(100, Math.round((usedSessions / totalSessions) * 100));
+        document.getElementById('progressLabel').textContent = `${usedSessions} من ${totalSessions} (${pct}%)`;
         document.getElementById('progressFill').style.width = `${pct}%`;
         progressWrap.style.display = 'block';
       } else {
@@ -752,12 +782,12 @@
       const listEl = document.getElementById('attendanceList');
       listEl.innerHTML = '';
 
-      const rowsToRender = totalSessions && totalSessions > att.length
-        ? Array.from({ length: totalSessions }, (_, idx) => att[idx] || { _placeholder: true, idx })
-        : att;
+      const rowsToRender = totalSessions && totalSessions > sortedAtt.length
+        ? Array.from({ length: totalSessions }, (_, idx) => sortedAtt[idx] || { _placeholder: true, idx })
+        : sortedAtt;
 
       document.getElementById('outTotalSessionsNote').textContent =
-        totalSessions ? `إجمالي الحصص: ${totalSessions}` : `عدد السجلات: ${att.length}`;
+        totalSessions ? `إجمالي الحصص: ${totalSessions}` : `عدد السجلات: ${sortedAtt.length}`;
 
       if (!rowsToRender.length) {
         listEl.innerHTML = '<div class="muted-note">لا توجد حصص مسجلة لهذا السباح حتى الآن.</div>';
@@ -798,7 +828,6 @@
     /* ===== Magic UI: السلوك ===== */
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Number Ticker: الأرقام بتعد لحد القيمة
     function tickNumber(el) {
       const finalText = el.textContent;
       const match = finalText.match(/^(\d+)(.*)$/);
@@ -816,7 +845,6 @@
       el._raf = requestAnimationFrame(step);
     }
 
-    // Meteors
     const header = document.querySelector('.header');
     for (let i = 0; i < 12; i++) {
       const m = document.createElement('span');
@@ -828,7 +856,6 @@
       header.appendChild(m);
     }
 
-    // Magic Card
     document.querySelectorAll('.card').forEach((card) => {
       const move = (e) => {
         const r = card.getBoundingClientRect();
